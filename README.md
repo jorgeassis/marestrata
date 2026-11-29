@@ -141,6 +141,7 @@ Geomorphologic products (`variable = "geomorphologic_features"`). The product st
 | `copernicus` | Observation-based / Copernicus ocean product |
 | `ecmwf` | ECMWF product |
 | `ensemble` | Multi-model ensemble mean |
+| `ensemble_median` | Multi-model ensemble median |
 | `ensemble_sd` | Multi-model ensemble standard deviation |
 | `access-esm1-5` | ACCESS-ESM1-5 |
 | `canesm5` | CanESM5 |
