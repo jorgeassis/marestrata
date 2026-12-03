@@ -1,8 +1,8 @@
-# MareStrata
+# MareStrata - ocean climate layers through the water column
 
-Ocean climate layers through the water column
+MareStrata (https://marestrata.com/) provides essential physical, chemical, biological and topographic data layers with global extent and uniform resolution - across depth and individual Earth System Models - for modelling the distribution of marine biodiversity.
 
-MareStrata extends [Bio-ORACLE](https://www.bio-oracle.org) across depth and individual Earth System Models. This R package queries the catalog and opens the matching layers with [terra](https://rspatial.github.io/terra/). The GeoTIFFs are tiled, so an extent is read as a window. Over HTTP only that region is transferred. Locally, only that window is read from disk.
+This R package queries the catalog and opens the matching layers with [terra](https://rspatial.github.io/terra/). The GeoTIFFs are tiled, so an extent is read as a window. Over HTTP only that region is transferred. Locally, only that window is read from disk.
 
 ## Install
 
@@ -20,7 +20,7 @@ Set the data source once. It can be an HTTP(S) URL or a local directory that con
 marestrata_source("/Volumes/JellyFish/marestrata")
 
 # Or a web domain
-# marestrata_source("https://data.example.org/marestrata")
+# marestrata_source("https://marestrata.com/marestrata")
 
 layers <- marestrata_layers(
   variable = "sea_water_temperature",
