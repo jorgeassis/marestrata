@@ -124,7 +124,7 @@
   )
 }
 
-.fetch_remote_catalog <- function(base_url) {
+.fetch_remote_catalog_csv <- function(base_url) {
   dest <- .catalog_cache_path()
   tmp <- paste0(dest, ".download")
   on.exit(unlink(tmp), add = TRUE)
@@ -133,32 +133,40 @@
   options(timeout = max(300, old_timeout))
   on.exit(options(timeout = old_timeout), add = TRUE)
   catalog <- NULL
-  problem <- "download failed"
   for (url in urls) {
     status <- tryCatch(
       utils::download.file(url, tmp, mode = "wb", quiet = TRUE),
-      error = function(e) {
-        problem <<- conditionMessage(e)
-        1L
-      }
+      error = function(e) 1L
     )
     if (!identical(as.integer(status), 0L) || !file.exists(tmp) || file.info(tmp)$size < 1) next
-    catalog <- tryCatch(
-      .read_catalog_file(tmp),
-      error = function(e) {
-        problem <<- conditionMessage(e)
-        NULL
-      }
-    )
+    catalog <- tryCatch(.read_catalog_file(tmp), error = function(e) NULL)
     if (!is.null(catalog)) break
   }
-  if (is.null(catalog)) {
-    stop("Could not download the catalog from ", base_url, "/catalog.csv. ", problem, call. = FALSE)
-  }
+  if (is.null(catalog)) return(NULL)
   if (!file.copy(tmp, dest, overwrite = TRUE)) {
     stop("Could not store the downloaded catalog at ", dest, ".", call. = FALSE)
   }
   writeLines(base_url, .catalog_source_path(), useBytes = TRUE)
+  catalog
+}
+
+.fetch_remote_catalog <- function(base_url) {
+  if (.viewer_api_enabled(base_url)) {
+    catalog <- tryCatch(.fetch_remote_catalog_csv(base_url), error = function(e) NULL)
+    if (is.null(catalog)) {
+      catalog <- tryCatch(.fetch_viewer_api_catalog(base_url), error = function(e) NULL)
+    }
+    if (!is.null(catalog)) return(catalog)
+    stop(
+      "Could not read the catalog from ", base_url,
+      ". Tried catalog.csv and the viewer API at ", .viewer_api_base(base_url), "/catalog.",
+      call. = FALSE
+    )
+  }
+  catalog <- .fetch_remote_catalog_csv(base_url)
+  if (is.null(catalog)) {
+    stop("Could not download the catalog from ", base_url, "/catalog.csv.", call. = FALSE)
+  }
   catalog
 }
 
@@ -176,9 +184,11 @@
 #'
 #' The catalog has one row per GeoTIFF. A refresh loads
 #' `{source}/catalog.csv` (a gzip file is accepted) from the current HTTP
-#' domain or local directory into the user cache. Without a refresh, the
-#' session copy is returned, then the last cache for this source, then the
-#' catalog shipped with the package.
+#' domain or local directory into the user cache. HTTPS sources on
+#' [marestrata.com](https://www.marestrata.com/) use the viewer API:
+#' `{source}/api/catalog` when `catalog.csv` is not published. Without a
+#' refresh, the session copy is returned, then the last cache for this
+#' source, then the catalog shipped with the package.
 #'
 #' @param refresh Logical. When `TRUE`, load the catalog from the current source.
 #' @return A data frame with one row per layer.

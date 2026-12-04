@@ -15,10 +15,14 @@ The source, without a trailing slash, or \code{NULL} when none is set.
 }
 \description{
 Layers are read from this location. Pass an \verb{http://} or \verb{https://} URL, or
-a local directory that contains the \verb{{period} {resolution}} folders
-(e.g. \verb{decadal 005}). The catalog at the source is
-\code{{source}/catalog.csv}. The environment variable \code{MARESTRATA_URL}
-is used when no source has been set in the session.
+a local directory that contains the \verb{\{period\} \{resolution\}} folders
+(e.g. \verb{decadal 005}). On a local volume the catalog is
+\code{{source}/catalog.csv}. On \href{https://www.marestrata.com/}{marestrata.com} the
+package uses the viewer API (\verb{/api/catalog}, \verb{/api/download}) instead of
+publishing raw GeoTIFF paths. The environment variable \code{MARESTRATA_URL} is
+used when no source has been set in the session. Set
+\code{options(marestrata.viewer_api = TRUE)} or \code{FALSE} to force viewer mode on
+or off for other HTTPS hosts.
 }
 \examples{
 marestrata_source("https://data.example.org/marestrata")

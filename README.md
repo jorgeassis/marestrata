@@ -4,6 +4,16 @@ MareStrata (https://marestrata.com/) provides essential physical, chemical, biol
 
 This R package queries the catalog and opens the matching layers with [terra](https://rspatial.github.io/terra/). The GeoTIFFs are tiled, so an extent is read as a window. Over HTTP only that region is transferred. Locally, only that window is read from disk.
 
+## Data source: local files or HTTPS
+
+Call `marestrata_source()` once per session (or set `MARESTRATA_URL`).
+
+- **Local directory** — e.g. a mounted volume with `decadal 005` and `decadal 025`. The catalogue is `{source}/catalog.csv`. `marestrata_load()` opens files on disk.
+- **HTTPS with exposed GeoTIFFs** — the catalogue is downloaded from `{base}/catalog.csv`; terra uses GDAL `/vsicurl/` range requests on the TIFF paths in that table.
+- **HTTPS with the map viewer** — for [marestrata.com](https://www.marestrata.com/) and other hosts running the Node viewer, the package switches to the **viewer API**: `GET /api/catalog` (and `catalog.csv` when published) for discovery, and `GET /api/download` when loading layers with an `extent` (server-side subset). Other HTTPS URLs use viewer mode if `/api/status` reports ready; force on or off with `options(marestrata.viewer_api = TRUE)` or `FALSE`.
+
+The map UI and the R package can therefore share one HTTPS origin: the viewer serves the API; the package does not require a separate download service.
+
 ## Install
 
 ```r
@@ -13,14 +23,14 @@ devtools::install("marestrata")
 
 ## Use
 
-Set the data source once. It can be an HTTP(S) URL or a local directory that contains folders such as `decadal 005` and `decadal 025`. The catalog at that source is `catalog.csv`. `marestrata_layers()` only filters the catalog. `marestrata_load()` opens the GeoTIFFs.
+Set the data source once (see **Data source** above). `marestrata_layers()` only filters the catalog. `marestrata_load()` opens the GeoTIFFs — from disk, via `/vsicurl/`, or via `/api/download` when viewer mode is active.
 
 ```r
 # Local archive
 marestrata_source("/Volumes/JellyFish/marestrata")
 
 # Or a web domain
-# marestrata_source("https://marestrata.com/marestrata")
+# marestrata_source("https://www.marestrata.com")
 
 layers <- marestrata_layers(
   variable = "sea_water_temperature",
@@ -56,7 +66,7 @@ slope <- marestrata_load(
 )
 ```
 
-`MARESTRATA_URL` is used when `marestrata_source()` has not been called. It may be a URL or a local directory. `marestrata_catalog(refresh = TRUE)` loads a new catalog from `{source}/catalog.csv`. Otherwise the package uses the session copy, then the last cache for this source, then the catalog shipped with the package.
+`MARESTRATA_URL` is used when `marestrata_source()` has not been called. It may be a URL or a local directory. `marestrata_catalog(refresh = TRUE)` reloads from `{source}/catalog.csv` on disk or over HTTPS, or from `/api/catalog` when viewer mode is enabled and the CSV is not available. Otherwise the package uses the session copy, then the last cache for this source, then the catalog shipped with the package.
 
 ## Catalog
 

@@ -131,6 +131,8 @@
 #' Open MareStrata layers
 #'
 #' Each matching GeoTIFF is opened with terra. Remote URLs use `/vsicurl/`.
+#' For [marestrata.com](https://www.marestrata.com/), layers are requested
+#' through the viewer API (`/api/download`) instead of direct file paths.
 #' Local paths are opened directly. `extent` is applied as a read window, so
 #' only that longitude and latitude range is read. An extent with
 #' `xmin > xmax` crosses the antimeridian: the two sides are read separately,
@@ -188,8 +190,22 @@ marestrata_load <- function(layers = NULL, extent = NULL, filename = NULL, ..., 
     }
   }
   windows <- .extent_windows(extent)
-  if (any(grepl("^https?://", layers$url, ignore.case = TRUE))) .configure_gdal()
-  rasters <- lapply(layers$url, .open_source, windows = windows)
+  base_url <- marestrata_source()
+  urls <- layers$url
+  if (!is.null(base_url) && .viewer_api_enabled(base_url) && !is.null(extent)) {
+    box <- if (inherits(extent, "SpatExtent")) {
+      c(terra::xmin(extent), terra::xmax(extent), terra::ymin(extent), terra::ymax(extent))
+    } else {
+      as.numeric(extent)
+    }
+    urls <- vapply(seq_len(nrow(layers)), function(i) {
+      .viewer_download_url(base_url, layers[i, , drop = FALSE], extent = box)
+    }, character(1), USE.NAMES = FALSE)
+  }
+  if (any(grepl("^https?://", urls, ignore.case = TRUE))) .configure_gdal()
+  rasters <- lapply(urls, function(url) {
+    .open_source(url, windows = if (.is_viewer_download_url(url)) NULL else windows)
+  })
   out <- if (length(rasters) == 1L) rasters[[1L]] else do.call(c, rasters)
   if (terra::nlyr(out) != nrow(layers)) {
     stop("The opened files do not have one band per catalog row.", call. = FALSE)

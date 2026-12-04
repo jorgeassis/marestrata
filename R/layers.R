@@ -351,7 +351,7 @@ marestrata_layers <- function(
   out <- catalog[keep, , drop = FALSE]
   rownames(out) <- NULL
   base_url <- marestrata_source()
-  out$url <- if (is.null(base_url) || !nrow(out)) rep(NA_character_, nrow(out)) else .layer_location(out$path, base_url)
+  out$url <- if (is.null(base_url) || !nrow(out)) rep(NA_character_, nrow(out)) else .layer_urls(out, base_url)
   class(out) <- c("marestrata_layers", "data.frame")
   out
 }

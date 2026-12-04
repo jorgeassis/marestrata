@@ -73,7 +73,9 @@ test_that("period, resolution, model, and experiment filters are case insensitiv
 test_that("a combined query returns one file and encodes the url by path segment", {
   catalog <- fixture_catalog()
   old_option <- getOption("marestrata.base_url")
-  on.exit(options(marestrata.base_url = old_option), add = TRUE)
+  old_viewer <- getOption("marestrata.viewer_api")
+  on.exit(options(marestrata.base_url = old_option, marestrata.viewer_api = old_viewer), add = TRUE)
+  options(marestrata.viewer_api = FALSE)
   marestrata_source("https://data.example.org/marestrata/")
 
   layers <- marestrata_layers(

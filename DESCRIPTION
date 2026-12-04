@@ -11,7 +11,9 @@ Description: MareStrata provides ocean climate layers through the water
 License: MIT + file LICENSE
 URL: https://biodiversitydatascience.com
 Depends: R (>= 4.0)
-Imports: terra
+Imports:
+    jsonlite,
+    terra
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

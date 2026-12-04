@@ -28,6 +28,8 @@ A \code{SpatRaster}. The source table is attached as the \code{marestrata} attri
 }
 \description{
 Each matching GeoTIFF is opened with terra. Remote URLs use \verb{/vsicurl/}.
+For \href{https://www.marestrata.com/}{marestrata.com}, layers are requested
+through the viewer API (\verb{/api/download}) instead of direct file paths.
 Local paths are opened directly. \code{extent} is applied as a read window, so
 only that longitude and latitude range is read. An extent with
 \code{xmin > xmax} crosses the antimeridian: the two sides are read separately,

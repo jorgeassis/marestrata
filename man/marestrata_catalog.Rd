@@ -15,9 +15,11 @@ A data frame with one row per layer.
 \description{
 The catalog has one row per GeoTIFF. A refresh loads
 \code{{source}/catalog.csv} (a gzip file is accepted) from the current HTTP
-domain or local directory into the user cache. Without a refresh, the
-session copy is returned, then the last cache for this source, then the
-catalog shipped with the package.
+domain or local directory into the user cache. HTTPS sources on
+\href{https://www.marestrata.com/}{marestrata.com} use the viewer API:
+\code{{source}/api/catalog} when \code{catalog.csv} is not published. Without a
+refresh, the session copy is returned, then the last cache for this
+source, then the catalog shipped with the package.
 }
 \seealso{
 \code{\link[=marestrata_layers]{marestrata_layers()}}, \code{\link[=marestrata_source]{marestrata_source()}}

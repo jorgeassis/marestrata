@@ -2,9 +2,13 @@
 #'
 #' Layers are read from this location. Pass an `http://` or `https://` URL, or
 #' a local directory that contains the `{period} {resolution}` folders
-#' (e.g. `decadal 005`). The catalog at the source is `{source}/catalog.csv`.
-#' The environment variable `MARESTRATA_URL` is used when no source has been
-#' set in the session.
+#' (e.g. `decadal 005`). On a local volume the catalog is
+#' `{source}/catalog.csv`. On [marestrata.com](https://www.marestrata.com/) the
+#' package uses the viewer API (`/api/catalog`, `/api/download`) instead of
+#' publishing raw GeoTIFF paths. The environment variable `MARESTRATA_URL` is
+#' used when no source has been set in the session. Set
+#' `options(marestrata.viewer_api = TRUE)` or `FALSE` to force viewer mode on
+#' or off for other HTTPS hosts.
 #'
 #' @param base_url Character URL or local directory. Omit it to return the
 #'   source currently in use.
@@ -21,6 +25,9 @@ marestrata_source <- function(base_url = NULL) {
     base_url <- .normalize_source(base_url)
     options(marestrata.base_url = base_url)
     .clear_session_catalog()
+    if (exists("viewer_api", envir = .marestrata, inherits = FALSE)) {
+      rm("viewer_api", envir = .marestrata)
+    }
   }
   current <- getOption("marestrata.base_url", default = NULL)
   if (is.null(current) || !is.character(current) || length(current) != 1L || !nzchar(current)) {
